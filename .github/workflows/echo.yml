@@ -52,7 +52,7 @@ jobs:
           echo "Checking for new nightly build from brahmkshatriya/echo"
           RESPONSE=$(curl -s -H "Authorization: Bearer ${{ secrets.PAT_TOKEN }}" \
                          -H "Accept: application/vnd.github+json" \
-                         https://api.github.com/repos/brahmkshatriya/echo/actions/workflows/nightly.yml/runs?status=success)
+                         "https://api.github.com/repos/brahmkshatriya/echo/actions/workflows/nightly.yml/runs?status=success&branch=main")
           LATEST_RUN_ID=$(echo "$RESPONSE" | jq -r '.workflow_runs[0].id')
           if [ -z "$LATEST_RUN_ID" ] || [ "$LATEST_RUN_ID" == "null" ]; then
             echo "No successful nightly runs found!"
