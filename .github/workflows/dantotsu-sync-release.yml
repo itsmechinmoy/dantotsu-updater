@@ -47,7 +47,7 @@ jobs:
 
       - name: Setup SSH Config
         run: |
-          ssh-keyscan -p 2222 gitssh.rebelonion.dev >> ~/.ssh/known_hosts
+          mkdir -p ~/.ssh
           cat <<EOF > ~/.ssh/config
           Host gitssh.rebelonion.dev
             HostName gitssh.rebelonion.dev
@@ -55,11 +55,26 @@ jobs:
             User git
             IdentityFile ~/.ssh/forgejo_key
             IdentitiesOnly yes
+            StrictHostKeyChecking accept-new
+            ConnectTimeout 15
+            ConnectionAttempts 3
+
+          Host *
+            StrictHostKeyChecking accept-new
+            ConnectTimeout 15
+            ConnectionAttempts 3
           EOF
+          chmod 600 ~/.ssh/config
 
       - name: Checkout Repository
         run: |
-          git clone --depth 1 --branch dev gitssh.rebelonion.dev:rebelonion/Dantotsu.git .
+          for i in 1 2 3 4 5; do
+            git clone --depth 1 --branch dev gitssh.rebelonion.dev:rebelonion/Dantotsu.git . && break
+            echo "Forgejo clone attempt $i failed, retrying..."
+            rm -rf ./* .[!.]* ..?* 2>/dev/null || true
+            sleep 5
+          done
+          test -d .git
 
       - name: Download last SHA from latest release
         id: download-last-sha
@@ -159,8 +174,7 @@ jobs:
 
       - name: Setup SSH Config
         run: |
-          ssh-keyscan -p 2222 gitssh.rebelonion.dev >> ~/.ssh/known_hosts
-          ssh-keyscan codeberg.org gitlab.com >> ~/.ssh/known_hosts
+          mkdir -p ~/.ssh
           cat <<EOF > ~/.ssh/config
           Host gitssh.rebelonion.dev
             HostName gitssh.rebelonion.dev
@@ -168,12 +182,26 @@ jobs:
             User git
             IdentityFile ~/.ssh/forgejo_key
             IdentitiesOnly yes
+            StrictHostKeyChecking accept-new
+            ConnectTimeout 15
+            ConnectionAttempts 3
+
+          Host *
+            StrictHostKeyChecking accept-new
+            ConnectTimeout 15
+            ConnectionAttempts 3
           EOF
+          chmod 600 ~/.ssh/config
 
       - name: Checkout Repository
         run: |
-          git clone --branch dev gitssh.rebelonion.dev:rebelonion/Dantotsu.git .
-          git fetch origin dev
+          for i in 1 2 3 4 5; do
+            git clone --branch dev gitssh.rebelonion.dev:rebelonion/Dantotsu.git . && break
+            echo "Forgejo clone attempt $i failed, retrying..."
+            rm -rf ./* .[!.]* ..?* 2>/dev/null || true
+            sleep 5
+          done
+          test -d .git
           git checkout dev
 
       - name: Configure Git
@@ -231,7 +259,7 @@ jobs:
 
       - name: Setup SSH Config
         run: |
-          ssh-keyscan -p 2222 gitssh.rebelonion.dev >> ~/.ssh/known_hosts
+          mkdir -p ~/.ssh
           cat <<EOF > ~/.ssh/config
           Host gitssh.rebelonion.dev
             HostName gitssh.rebelonion.dev
@@ -239,11 +267,26 @@ jobs:
             User git
             IdentityFile ~/.ssh/forgejo_key
             IdentitiesOnly yes
+            StrictHostKeyChecking accept-new
+            ConnectTimeout 15
+            ConnectionAttempts 3
+
+          Host *
+            StrictHostKeyChecking accept-new
+            ConnectTimeout 15
+            ConnectionAttempts 3
           EOF
+          chmod 600 ~/.ssh/config
 
       - name: Checkout Repository
         run: |
-          git clone --branch dev gitssh.rebelonion.dev:rebelonion/Dantotsu.git .
+          for i in 1 2 3 4 5; do
+            git clone --branch dev gitssh.rebelonion.dev:rebelonion/Dantotsu.git . && break
+            echo "Forgejo clone attempt $i failed, retrying..."
+            rm -rf ./* .[!.]* ..?* 2>/dev/null || true
+            sleep 5
+          done
+          test -d .git
 
       - name: Fetch full history for commit log
         run: |
