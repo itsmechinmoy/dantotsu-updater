@@ -7625,7 +7625,18 @@
         "progress_volume": 0,
         "is_private": false
       }
+    },
+    "173329": {
+      "updatedAt": 1796885887,
+      "payload": {
+        "series_id": 977,
+        "state": "reading",
+        "progress_chapter": 0,
+        "progress_volume": 0,
+        "is_private": false,
+        "start_date": "2026-12-10"
+      }
     }
   },
-  "last_sync_timestamp": 1796514459
+  "last_sync_timestamp": 1796939731
 }
