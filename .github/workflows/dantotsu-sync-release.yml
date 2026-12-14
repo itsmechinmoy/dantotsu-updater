@@ -12,6 +12,11 @@ on:
     - cron: "0 * * * *" # Run every hour
   workflow_dispatch:
 
+env:
+  # public repository, read over HTTPS: its SSH port times out from some GitHub runners
+  FORGEJO_REPO: https://git.rebelonion.dev/rebelonion/Dantotsu.git
+  GIT_TERMINAL_PROMPT: 0
+
 jobs:
   check-updates:
     runs-on: ubuntu-latest
@@ -21,50 +26,6 @@ jobs:
       LAST_SHA: ${{ steps.compare.outputs.LAST_SHA }}
 
     steps:
-      - name: Install Expect
-        run: sudo apt-get update && sudo apt-get install -y expect
-
-      - name: Setup SSH Agent with Passphrase
-        env:
-          SSH_KEY: ${{ secrets.FORGEJO_SSH_KEY }}
-          PASSPHRASE: ${{ secrets.FORGEJO_PASSPHRASE }}
-        run: |
-          mkdir -p ~/.ssh
-          echo "$SSH_KEY" > ~/.ssh/forgejo_key
-          chmod 600 ~/.ssh/forgejo_key
-          
-          eval $(ssh-agent -s)
-          echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> $GITHUB_ENV
-          echo "SSH_AGENT_PID=$SSH_AGENT_PID" >> $GITHUB_ENV
-          
-          expect <<EOF
-            spawn ssh-add /home/runner/.ssh/forgejo_key
-            expect "Enter passphrase"
-            send "$PASSPHRASE\r"
-            expect eof
-          EOF
-
-      - name: Setup SSH Config
-        run: |
-          mkdir -p ~/.ssh
-          cat <<EOF > ~/.ssh/config
-          Host gitssh.rebelonion.dev
-            HostName gitssh.rebelonion.dev
-            Port 2222
-            User git
-            IdentityFile ~/.ssh/forgejo_key
-            IdentitiesOnly yes
-            StrictHostKeyChecking accept-new
-            ConnectTimeout 15
-            ConnectionAttempts 1
-
-          Host *
-            StrictHostKeyChecking accept-new
-            ConnectTimeout 15
-            ConnectionAttempts 1
-          EOF
-          chmod 600 ~/.ssh/config
-
       - name: Download last SHA from latest release
         id: download-last-sha
         env:
@@ -96,8 +57,8 @@ jobs:
         id: compare
         run: |
           # asks Forgejo for the branch head only, so nothing is cloned when nothing changed
-          for wait in 30 60 0; do
-            LATEST_SHA=$(git ls-remote gitssh.rebelonion.dev:rebelonion/Dantotsu.git refs/heads/dev | cut -f1) && [ -n "$LATEST_SHA" ] && break
+          for wait in 30 60 120 0; do
+            LATEST_SHA=$(git ls-remote "$FORGEJO_REPO" refs/heads/dev | cut -f1) && [ -n "$LATEST_SHA" ] && break
             sleep $wait
           done
           if [ -z "$LATEST_SHA" ]; then
@@ -127,52 +88,24 @@ jobs:
     if: needs.check-updates.outputs.SHOULD_RUN == 'true'
 
     steps:
-      - name: Install Expect
-        run: sudo apt-get update && sudo apt-get install -y expect
-
-      - name: Setup SSH Agent with Passphrase
+      - name: Setup SSH for the mirrors
         env:
-          SSH_KEY: ${{ secrets.FORGEJO_SSH_KEY }}
-          PASSPHRASE: ${{ secrets.FORGEJO_PASSPHRASE }}
           OTHER_SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
         run: |
           mkdir -p ~/.ssh
-          echo "$SSH_KEY" > ~/.ssh/forgejo_key
           echo "$OTHER_SSH_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/forgejo_key ~/.ssh/id_ed25519
-          
+          chmod 600 ~/.ssh/id_ed25519
+
           eval $(ssh-agent -s)
           echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> $GITHUB_ENV
           echo "SSH_AGENT_PID=$SSH_AGENT_PID" >> $GITHUB_ENV
-          
-          expect <<EOF
-            spawn ssh-add /home/runner/.ssh/forgejo_key
-            expect "Enter passphrase"
-            send "$PASSPHRASE\r"
-            expect eof
-          EOF
-          
-          # Add the sync key (assuming no passphrase for this one)
           ssh-add ~/.ssh/id_ed25519
 
-      - name: Setup SSH Config
-        run: |
-          mkdir -p ~/.ssh
           cat <<EOF > ~/.ssh/config
-          Host gitssh.rebelonion.dev
-            HostName gitssh.rebelonion.dev
-            Port 2222
-            User git
-            IdentityFile ~/.ssh/forgejo_key
-            IdentitiesOnly yes
-            StrictHostKeyChecking accept-new
-            ConnectTimeout 15
-            ConnectionAttempts 1
-
           Host *
             StrictHostKeyChecking accept-new
             ConnectTimeout 15
-            ConnectionAttempts 1
+            ConnectionAttempts 3
           EOF
           chmod 600 ~/.ssh/config
 
@@ -180,8 +113,8 @@ jobs:
         env:
           LATEST_SHA: ${{ needs.check-updates.outputs.LATEST_SHA }}
         run: |
-          for wait in 30 60 0; do
-            git clone --branch dev gitssh.rebelonion.dev:rebelonion/Dantotsu.git . && break
+          for wait in 30 60 120 0; do
+            git clone --branch dev "$FORGEJO_REPO" . && break
             echo "Forgejo clone failed"
             rm -rf ./* .[!.]* ..?* 2>/dev/null || true
             sleep $wait
