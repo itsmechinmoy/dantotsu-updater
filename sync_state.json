@@ -7650,16 +7650,16 @@
       }
     },
     "211237": {
-      "updatedAt": 1797880023,
+      "updatedAt": 1797964870,
       "payload": {
         "series_id": 585968,
         "state": "reading",
-        "progress_chapter": 13,
+        "progress_chapter": 15,
         "progress_volume": 0,
         "is_private": true,
         "start_date": "2026-12-21"
       }
     }
   },
-  "last_sync_timestamp": 1797897590
+  "last_sync_timestamp": 1797964936
 }
