@@ -6915,11 +6915,11 @@
       }
     },
     "172094": {
-      "updatedAt": 1789750269,
+      "updatedAt": 1798054527,
       "payload": {
         "series_id": 92077,
         "state": "reading",
-        "progress_chapter": 80,
+        "progress_chapter": 82,
         "progress_volume": 0,
         "is_private": true,
         "start_date": "2024-09-14"
@@ -7650,16 +7650,28 @@
       }
     },
     "211237": {
-      "updatedAt": 1797967773,
+      "updatedAt": 1798054167,
       "payload": {
         "series_id": 585968,
         "state": "reading",
-        "progress_chapter": 32,
+        "progress_chapter": 40,
         "progress_volume": 0,
         "is_private": true,
         "start_date": "2026-12-21"
       }
+    },
+    "151170": {
+      "updatedAt": 1798055539,
+      "payload": {
+        "series_id": 121827,
+        "state": "completed",
+        "progress_chapter": 2,
+        "progress_volume": 0,
+        "is_private": true,
+        "start_date": "2026-11-21",
+        "finish_date": "2026-12-24"
+      }
     }
   },
-  "last_sync_timestamp": 1798000796
+  "last_sync_timestamp": 1798065112
 }
