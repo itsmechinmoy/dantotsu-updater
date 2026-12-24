@@ -7671,7 +7671,18 @@
         "start_date": "2026-11-21",
         "finish_date": "2026-12-24"
       }
+    },
+    "184502": {
+      "updatedAt": 1798124638,
+      "payload": {
+        "series_id": 8283,
+        "state": "reading",
+        "progress_chapter": 0,
+        "progress_volume": 0,
+        "is_private": false,
+        "start_date": "2026-12-24"
+      }
     }
   },
-  "last_sync_timestamp": 1798065112
+  "last_sync_timestamp": 1798151271
 }
