@@ -200,7 +200,7 @@ jobs:
               if (isManga && !entry.media.chapters) {
                 const latestCh = await fetchMangaBakaLatestChapter(entry.media.id);
                 if (latestCh) {
-                  entry.media.latestChapter = latestCh;
+                  const clampedCh = Math.max(entry.progress || 0, latestCh); entry.media.latestChapter = clampedCh;
                   console.log(`  [${i+1}] ${title} (CH ${entry.progress} / ${latestCh} via MangaBaka)`);
                 } else {
                   console.log(`  [${i+1}] ${title} (CH ${entry.progress})`);
